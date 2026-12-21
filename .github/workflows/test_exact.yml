@@ -1,0 +1,13 @@
+name: Test exact Prepare files and inherited checkout credentials
+on:
+  push:
+    branches:
+      - 'ci/prepare-exact-vljdsbpo/EMB-125-check'
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  prepare:
+    uses: ./.github/workflows/test_caller.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}

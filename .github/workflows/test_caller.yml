@@ -1,0 +1,40 @@
+name: Call the unmodified Prepare workflows as a consumer
+on:
+  workflow_call:
+    secrets:
+      ULTIMAKER_CI_PAT:
+        required: true
+jobs:
+  before:
+    uses: ./.github/workflows/prepare_before.yml
+    secrets: inherit
+  after:
+    uses: ./.github/workflows/prepare_env.yml
+    secrets: inherit
+  override:
+    uses: ./.github/workflows/prepare_env.yml
+    with:
+      EMBEDDED_WORKFLOWS_BRANCH: refs/heads/main
+    secrets: inherit
+  verify:
+    needs: [before, after, override]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Verify versions, commit, and destinations
+        env:
+          VERSION_BEFORE: ${{ needs.before.outputs.RELEASE_VERSION }}
+          REPO_BEFORE: ${{ needs.before.outputs.RELEASE_REPO }}
+          VERSION_AFTER: ${{ needs.after.outputs.RELEASE_VERSION }}
+          REPO_AFTER: ${{ needs.after.outputs.RELEASE_REPO }}
+          VERSION_OVERRIDE: ${{ needs.override.outputs.RELEASE_VERSION }}
+          REPO_OVERRIDE: ${{ needs.override.outputs.RELEASE_REPO }}
+        run: |
+          set -euo pipefail
+          for job in BEFORE AFTER OVERRIDE; do
+            version_var="VERSION_$job"
+            repo_var="REPO_$job"
+            echo "$job ${!version_var} ${!repo_var}"
+            [[ "${!repo_var}" == "packages-dev" ]]
+            [[ "${!version_var}" =~ ^0\.0\.8-alpha\.[0-9]{14}\+emb125\.${GITHUB_SHA:0:7}$ ]]
+          done
