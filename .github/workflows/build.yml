@@ -1,5 +1,10 @@
 on:
   workflow_call:
+    secrets:
+      UMLM_ENCRYPTION_KEY:
+        required: false
+      ULTIMAKER_CI_PAT:
+        required: true
     inputs:
       RELEASE_VERSION:
         description: "The version to build the package"

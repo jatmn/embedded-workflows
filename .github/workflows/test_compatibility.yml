@@ -1,0 +1,76 @@
+name: Prepare compatibility and downstream build
+on:
+  push:
+    branches:
+      - 'ci/prepare-compat-vljdsbpo'
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  before:
+    uses: ./.github/workflows/prepare_before.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}
+  standard:
+    uses: ./.github/workflows/prepare_env.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}
+    with:
+      BUILD_DOCKER_CACHE: false
+  custom:
+    uses: ./.github/workflows/prepare_env.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}
+    with:
+      EMBEDDED_WORKFLOWS_BRANCH: 968865d009422a610f25c371d90191d718f9160b
+  cache:
+    uses: ./.github/workflows/prepare_cache.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}
+    with:
+      BUILD_DOCKER_CACHE: true
+  both:
+    uses: ./.github/workflows/prepare_cache.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}
+    with:
+      BUILD_DOCKER_CACHE: true
+      EMBEDDED_WORKFLOWS_BRANCH: 968865d009422a610f25c371d90191d718f9160b
+  verify:
+    needs: [before, standard, custom, cache, both]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Verify versions, commit, and destinations
+        env:
+          VERSION_BEFORE: ${{ needs.before.outputs.RELEASE_VERSION }}
+          REPO_BEFORE: ${{ needs.before.outputs.RELEASE_REPO }}
+          VERSION_STANDARD: ${{ needs.standard.outputs.RELEASE_VERSION }}
+          REPO_STANDARD: ${{ needs.standard.outputs.RELEASE_REPO }}
+          VERSION_CUSTOM: ${{ needs.custom.outputs.RELEASE_VERSION }}
+          REPO_CUSTOM: ${{ needs.custom.outputs.RELEASE_REPO }}
+          VERSION_CACHE: ${{ needs.cache.outputs.RELEASE_VERSION }}
+          REPO_CACHE: ${{ needs.cache.outputs.RELEASE_REPO }}
+          VERSION_BOTH: ${{ needs.both.outputs.RELEASE_VERSION }}
+          REPO_BOTH: ${{ needs.both.outputs.RELEASE_REPO }}
+        run: |
+          set -euo pipefail
+          for job in BEFORE STANDARD CUSTOM CACHE BOTH; do
+            version_var="VERSION_$job"
+            repo_var="REPO_$job"
+            echo "$job ${!version_var} ${!repo_var}"
+            [[ "${!repo_var}" == "packages-dev" ]]
+            [[ "${!version_var}" =~ ^0\.0\.8-alpha\.[0-9]{14}\+${GITHUB_SHA:0:7}$ ]]
+          done
+  lint:
+    uses: ./.github/workflows/shellcheck.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}
+    needs: standard
+  build:
+    uses: ./.github/workflows/build.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}
+    needs: standard
+    with:
+      RELEASE_VERSION: ${{ needs.standard.outputs.RELEASE_VERSION }}

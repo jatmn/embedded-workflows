@@ -1,5 +1,8 @@
 on:
   workflow_call:
+    secrets:
+      ULTIMAKER_CI_PAT:
+        required: true
 
 jobs:
   Shellcheck:
