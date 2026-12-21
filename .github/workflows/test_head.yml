@@ -1,0 +1,13 @@
+name: Confirm Prepare at the submitted commit with the i.MX8 Linux pin
+on:
+  push:
+    branches:
+      - 'ci/prepare-submit-vljdsbpo'
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  check:
+    uses: ./.github/workflows/test_head_caller.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}
