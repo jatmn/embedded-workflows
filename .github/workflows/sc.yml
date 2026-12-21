@@ -1,0 +1,11 @@
+name: libCharon ShellCheck compatibility
+on:
+  push:
+    branches: ['ci/sc-libcharon']
+permissions:
+  contents: read
+jobs:
+  lint:
+    uses: ./.github/workflows/sc_jobs.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}

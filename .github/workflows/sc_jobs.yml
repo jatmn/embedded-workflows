@@ -1,0 +1,22 @@
+on:
+  workflow_call:
+    secrets:
+      ULTIMAKER_CI_PAT:
+        required: true
+jobs:
+  before:
+    uses: Ultimaker/embedded-workflows/.github/workflows/shellcheck.yml@968865d009422a610f25c371d90191d718f9160b
+    secrets: inherit
+  default:
+    uses: jatmn/embedded-workflows/.github/workflows/shellcheck.yml@da5910e30dc8f0c7eaab1cd146a26bd99e738456
+    secrets: inherit
+  explicit_true:
+    uses: jatmn/embedded-workflows/.github/workflows/shellcheck.yml@da5910e30dc8f0c7eaab1cd146a26bd99e738456
+    with:
+      CHECKOUT_SUBMODULES: true
+    secrets: inherit
+  opted_out:
+    uses: jatmn/embedded-workflows/.github/workflows/shellcheck.yml@da5910e30dc8f0c7eaab1cd146a26bd99e738456
+    with:
+      CHECKOUT_SUBMODULES: false
+    secrets: inherit
