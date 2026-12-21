@@ -1,0 +1,37 @@
+name: Prepare comparison on the pinned Linux submodule
+on:
+  push:
+    branches:
+      - 'ci/prepare-kernel-vljdsbpo'
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  before:
+    uses: ./.github/workflows/prepare_before.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}
+  after:
+    uses: ./.github/workflows/prepare_env.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}
+  verify:
+    needs: [before, after]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Verify versions, commit, and destinations
+        env:
+          VERSION_BEFORE: ${{ needs.before.outputs.RELEASE_VERSION }}
+          REPO_BEFORE: ${{ needs.before.outputs.RELEASE_REPO }}
+          VERSION_AFTER: ${{ needs.after.outputs.RELEASE_VERSION }}
+          REPO_AFTER: ${{ needs.after.outputs.RELEASE_REPO }}
+        run: |
+          set -euo pipefail
+          for job in BEFORE AFTER; do
+            version_var="VERSION_$job"
+            repo_var="REPO_$job"
+            echo "$job ${!version_var} ${!repo_var}"
+            [[ "${!repo_var}" == "packages-dev" ]]
+            [[ "${!version_var}" =~ ^0\.0\.1-alpha\.[0-9]{14}\+${GITHUB_SHA:0:7}$ ]]
+          done
