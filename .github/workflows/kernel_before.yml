@@ -1,0 +1,30 @@
+name: i.MX8 kernel CI (before)
+on:
+  push:
+    branches:
+      - 'ci/EMB-370-kernel-pair-vljdsbpo'
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  Prepare:
+    name: 'Prepare'
+    uses: ./.github/workflows/full_prepare_before.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+  Shellcheck:
+    name: 'Test'
+    needs: Prepare
+    uses: ./.github/workflows/full_shellcheck.yml
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+  Build:
+    name: 'Build'
+    needs: Prepare
+    uses: ./.github/workflows/full_build.yml
+    with:
+      RELEASE_VERSION: ${{ needs.Prepare.outputs.RELEASE_VERSION }}
+    secrets:
+      ULTIMAKER_CI_PAT: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,24 @@
+on:
+  workflow_call:
+    secrets:
+      ULTIMAKER_CI_PAT:
+        required: true
+
+jobs:
+  Shellcheck:
+    name: 'Shell Check'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          repository: Ultimaker/um-kernel
+          ref: c6c204742d503f1ba6d0ac035c4c5c8488d2586b
+          token: ${{ secrets.ULTIMAKER_CI_PAT }}  # TODO: Replace with GITHUB_TOKEN - See https://ultimaker.atlassian.net/browse/EMB-120
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Shell Check
+        id: shellcheck
+        run: |
+          ./build_for_ultimaker.sh -a shellcheck
