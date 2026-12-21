@@ -5,7 +5,7 @@ on:
         required: true
 jobs:
   before:
-    uses: Ultimaker/embedded-workflows/.github/workflows/shellcheck.yml@968865d009422a610f25c371d90191d718f9160b
+    uses: jatmn/embedded-workflows/.github/workflows/shellcheck.yml@968865d009422a610f25c371d90191d718f9160b
     secrets: inherit
   default:
     uses: jatmn/embedded-workflows/.github/workflows/shellcheck.yml@da5910e30dc8f0c7eaab1cd146a26bd99e738456
